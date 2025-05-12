@@ -1,0 +1,38 @@
+<h2 th:text="${book.idb != null} ? 'Edytuj książkę' : 'Dodaj nową książkę'"></h2>
+<form th:action="@{/books}" th:object="${book}" method="post">
+    <input type="hidden" th:field="*{idb}" />
+
+    <label for="title">Tytuł:</label>
+    <input type="text" id="title" th:field="*{title}" />
+    <span th:errors="*{title}" class="error"></span>
+
+    <label for="year">Rok:</label>
+    <input type="text" id="year" th:field="*{year}" />
+    <span th:errors="*{year}" class="error"></span>
+
+    <button type="submit">Zapisz</button>
+</form>
+
+<!-- Wyświetlanie listy książek -->
+<h2>Lista książek</h2>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Tytuł</th>
+        <th>Akcje</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="book : ${books}">
+        <td th:text="${book.idb}"></td>
+        <td th:text="${book.title}"></td>
+        <td>
+            <a th:href="@{/books/edit/{id}(id=${book.idb})}" class="edit-button">Edytuj</a>
+            <a th:href="@{/books/delete/{id}(id=${book.idb})}" class="delete-button">Usuń</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+
