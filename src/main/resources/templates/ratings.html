@@ -1,0 +1,57 @@
+<h2 th:text="${rating.id != null} ? 'Edytuj ocenę' : 'Dodaj nową ocenę'"></h2>
+
+<form th:action="@{/ratings}" th:object="${rating}" method="post">
+    <input type="hidden" th:field="*{id}" />
+
+    <label for="value">Ocena (1–5):</label>
+    <input type="number" id="value" min="1" max="5" th:field="*{value}" required />
+    <span th:errors="*{value}" class="error"></span>
+
+    <label for="comment">Komentarz:</label>
+    <input type="text" id="comment" th:field="*{comment}" />
+    <span th:errors="*{comment}" class="error"></span>
+
+    <label for="book">Książka:</label>
+    <select th:field="*{book}" required>
+        <option value="" disabled selected>Wybierz książkę</option>
+        <option th:each="b : ${books}" th:value="${b.id}" th:text="${b.title}"></option>
+    </select>
+    <span th:errors="*{book}" class="error"></span>
+
+    <label for="reader">Czytelnik:</label>
+    <select th:field="*{reader}" required>
+        <option value="" disabled selected>Wybierz czytelnika</option>
+        <option th:each="r : ${readers}" th:value="${r.id}" th:text="${r.firstName + ' ' + r.lastName}"></option>
+    </select>
+    <span th:errors="*{book}" class="error"></span>
+
+    <button type="submit">Zapisz</button>
+</form>
+
+<h2>Lista ocen</h2>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Wartość</th>
+        <th>Komentarz</th>
+        <th>Książka</th>
+        <th>Czytelnik</th>
+
+        <th>Akcje</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="rating : ${ratings}">
+        <td th:text="${rating.id}"></td>
+        <td th:text="${rating.value}"></td>
+        <td th:text="${rating.comment}"></td>
+        <td th:text="${rating.book != null ? rating.book.title : 'Brak'}"></td>
+        <td th:text="${rating.reader != null ? rating.reader.firstName + ' ' + rating.reader.lastName : 'Brak'}"></td>
+        <td>
+            <a th:href="@{/ratings/edit/{id}(id=${rating.id})}">Edytuj</a>
+            <a th:href="@{/ratings/delete/{id}(id=${rating.id})}">Usuń</a>
+        </td>
+    </tr>
+    </tbody>
+</table>

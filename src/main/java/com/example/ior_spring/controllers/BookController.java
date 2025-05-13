@@ -1,6 +1,8 @@
 package com.example.ior_spring.controllers;
 
+import com.example.ior_spring.entity.Author;
 import com.example.ior_spring.entity.Book;
+import com.example.ior_spring.service.AuthorService;
 import com.example.ior_spring.service.BookService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -13,15 +15,21 @@ import org.springframework.web.bind.annotation.*;
 public class BookController {
 
     private final BookService bookService;
+    private final AuthorService authorService;
 
-    public BookController(BookService bookService) {
+    public BookController(BookService bookService, AuthorService authorService) {
         this.bookService = bookService;
+        this.authorService = authorService;
     }
 
     @GetMapping
     public String listBooks(Model model) {
         model.addAttribute("books", bookService.findAll());
-        model.addAttribute("book", new Book()); // pusty formularz
+        model.addAttribute("authors", authorService.findAll());
+        Book book = new Book();
+        book.setAuthor(new Author());
+        model.addAttribute("book",book); // pusty formularz
+        model.addAttribute("author",book.getAuthor());
         return "books";
     }
 
@@ -29,23 +37,30 @@ public class BookController {
     public String saveBook(@ModelAttribute @Valid Book book, BindingResult result, Model model) {
         if (result.hasErrors()) {
             model.addAttribute("books", bookService.findAll());
+            model.addAttribute("authors", authorService.findAll());
             return "books";
         }
 
-        if (book.getIdb() != null) {
+        Author author = authorService.findById(book.getAuthor().getId());
+
+        if (book.getId() != null) {
             // Edycja istniejącej książki
-            Book existingBook = bookService.findById(book.getIdb());
+            Book existingBook = bookService.findById(book.getId());
             if (existingBook != null) {
                 existingBook.setTitle(book.getTitle());
                 existingBook.setYear(book.getYear());
+                existingBook.setAuthor(author); // ⬅️ dodaj to
                 bookService.save(existingBook);
             }
         } else {
             // Dodawanie nowej książki
+            book.setAuthor(author); // ⬅️ dodaj to
             bookService.save(book);
         }
+
         return "redirect:/books";
     }
+
 
     @GetMapping("/delete/{id}")
     public String deleteBook(@PathVariable Long id) {
@@ -68,9 +83,7 @@ public class BookController {
     @GetMapping("/edit/{id}")
     public String editBook(@PathVariable Long id, Model model) {
         Book book = bookService.findById(id);
-        System.out.println(book);
-        System.out.println("XD");
-        System.out.println(book.getTitle());
+        model.addAttribute("authors", authorService.findAll());
         model.addAttribute("book", book);
         model.addAttribute("books", bookService.findAll());
         return "books";

@@ -1,45 +1,39 @@
 package com.example.ior_spring.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Getter
 @Entity
+@Setter
+@EntityListeners(AuditingEntityListener.class)
 public class Book {
 
+    // Getter for idb
     @jakarta.persistence.Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    public Long idb;
+    public Long id;
     public String title;
     public int year;
 
-    // Getter for idb
-    public Long getIdb() {
-        return idb;
-    }
+    @ManyToOne
+    @JoinColumn(name = "author_id")
+    private Author author;
 
-    // Setter for idb
-    public void setIdb(Long idb) {
-        this.idb = idb;
-    }
+    @OneToMany(mappedBy = "book")
+    private List<Rating> ratings;
 
-    // Getter for title
-    public String getTitle() {
-        return title;
-    }
+    @CreatedDate
+    @Column(updatable = false)
+    private LocalDateTime created;
 
-    // Setter for title
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    // Getter for year
-    public int getYear() {
-        return year;
-    }
-
-    // Setter for year
-    public void setYear(int year) {
-        this.year = year;
-    }
+    @LastModifiedDate
+    private LocalDateTime modified;
 }

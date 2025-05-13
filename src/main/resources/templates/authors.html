@@ -1,0 +1,55 @@
+<h2 th:text="${author.id != null} ? 'Edytuj autora' : 'Dodaj nowego autora'"></h2>
+
+<form th:action="@{/authors}" th:object="${author}" method="post">
+  <input type="hidden" th:field="*{id}" />
+
+  <label for="firstName">Imię:</label>
+  <input type="text" id="firstName" th:field="*{firstName}" required />
+  <span th:errors="*{firstName}" class="error"></span>
+
+  <label for="lastName">Nazwisko:</label>
+  <input type="text" id="lastName" th:field="*{lastName}" required />
+  <span th:errors="*{lastName}" class="error"></span>
+
+  <button type="submit">Zapisz</button>
+</form>
+
+<h2>Lista autorów</h2>
+<table>
+  <thead>
+  <tr>
+    <th><a th:href="@{|/authors?page=0&size=5&sort=firstName&dir=${dir}|}">Imię</a></th>
+    <th><a th:href="@{|/authors?page=0&size=5&sort=lastName&dir=${dir}|}">Nazwisko</a></th>
+    <th>Akcje</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tbody>
+  <tr th:each="author : ${authorsPage?.content}">
+    <td th:text="${author.firstName}"></td>
+    <td th:text="${author.lastName}"></td>
+    <td>
+      <!-- Jeśli projekcja nie zawiera ID, to musisz przejść na Author lub dodać ID do projekcji -->
+      <a th:href="@{/authors/edit/{id}(id=${author.id})}">Edytuj</a>
+      <a th:href="@{/authors/delete/{id}(id=${author.id})}">Usuń</a>
+    </td>
+  </tr>
+  </tbody>
+</table>
+
+<div class="pagination">
+  <!-- Link do poprzedniej strony -->
+  <a th:href="@{|/authors?page=${currentPage - 1}&size=5&sort=${sort}&dir=${dir}|}"
+     th:if="${currentPage > 0}">Poprzednia</a>
+
+  <!-- Linki do stron -->
+  <span th:each="pageNum : ${#numbers.sequence(0, totalPages - 1)}">
+    <a th:href="@{|/authors?page=${pageNum}&size=5&sort=${sort}&dir=${dir}|}"
+       th:text="${pageNum + 1}"
+       th:classappend="${pageNum == currentPage} ? 'active' : ''"></a>
+  </span>
+
+  <!-- Link do następnej strony -->
+  <a th:href="@{|/authors?page=${currentPage + 1}&size=5&sort=${sort}&dir=${dir}|}"
+     th:if="${currentPage < totalPages - 1}">Następna</a>
+</div>

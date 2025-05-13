@@ -1,6 +1,7 @@
-<h2 th:text="${book.idb != null} ? 'Edytuj książkę' : 'Dodaj nową książkę'"></h2>
+<h2 th:text="${book.id != null} ? 'Edytuj książkę' : 'Dodaj nową książkę'"></h2>
+
 <form th:action="@{/books}" th:object="${book}" method="post">
-    <input type="hidden" th:field="*{idb}" />
+    <input type="hidden" th:field="*{id}" />
 
     <label for="title">Tytuł:</label>
     <input type="text" id="title" th:field="*{title}" />
@@ -10,29 +11,37 @@
     <input type="text" id="year" th:field="*{year}" />
     <span th:errors="*{year}" class="error"></span>
 
+    <label for="author">Autor:</label>
+    <select th:field="*{author}" required>
+        <option value="" disabled selected>Wybierz autora</option>
+        <option th:each="a : ${authors}" th:value="${a.id}" th:text="${a.firstName + ' ' + a.lastName}"></option>
+    </select>
+    <span th:errors="*{author}" class="error"></span>
+
     <button type="submit">Zapisz</button>
 </form>
 
-<!-- Wyświetlanie listy książek -->
 <h2>Lista książek</h2>
 <table>
     <thead>
     <tr>
         <th>ID</th>
         <th>Tytuł</th>
+        <th>Rok</th>
+        <th>Autor</th>
         <th>Akcje</th>
     </tr>
     </thead>
     <tbody>
     <tr th:each="book : ${books}">
-        <td th:text="${book.idb}"></td>
+        <td th:text="${book.id}"></td>
         <td th:text="${book.title}"></td>
+        <td th:text="${book.year}"></td>
+        <td th:text="${book.author != null ? book.author.firstName + ' ' + book.author.lastName : 'Brak'}"></td>
         <td>
-            <a th:href="@{/books/edit/{id}(id=${book.idb})}" class="edit-button">Edytuj</a>
-            <a th:href="@{/books/delete/{id}(id=${book.idb})}" class="delete-button">Usuń</a>
+            <a th:href="@{/books/edit/{id}(id=${book.id})}">Edytuj</a>
+            <a th:href="@{/books/delete/{id}(id=${book.id})}">Usuń</a>
         </td>
     </tr>
     </tbody>
 </table>
-
-
