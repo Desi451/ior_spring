@@ -30,13 +30,6 @@ public class AuthorController {
         this.authorService = authorService;
     }
 
-//    @GetMapping
-//    public String listAuthors(Model model) {
-//        model.addAttribute("authors", authorService.findAll());
-//        model.addAttribute("author", new Author());
-//        return "authors";
-//    }
-
     @PostMapping
     public String saveAuthor(@ModelAttribute @Valid Author author, BindingResult result, Model model) {
         if (result.hasErrors()) {
@@ -74,7 +67,6 @@ public class AuthorController {
 
         return "authors";
     }
-
 
     @GetMapping
     public String listAuthors(@RequestParam(defaultValue = "0") int page,

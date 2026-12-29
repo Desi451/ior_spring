@@ -19,17 +19,16 @@ import java.util.List;
 @EntityListeners(AuditingEntityListener.class)
 public class Book {
 
-    // Getter for idb
-    @jakarta.persistence.Id
+    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    public Long id;
+    private Long id;
 
     @NotBlank(message = "Tytuł jest wymagany")
-    public String title;
+    private String title;
 
     @NotNull(message = "Rok jest wymagany")
     @Min(value = 1, message = "Rok musi być większy od 0")
-    public Integer year;
+    private Integer year;
 
     @NotNull(message = "Wybierz autora")
     @ManyToOne

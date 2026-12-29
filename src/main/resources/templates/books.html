@@ -1,3 +1,12 @@
+<!DOCTYPE html>
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Książki</title>
+</head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+
 <p class="error" th:if="${error}" th:text="${error}"></p>
 
 <h2 th:text="${book.id != null} ? 'Edytuj książkę' : 'Dodaj nową książkę'"></h2>
@@ -47,3 +56,5 @@
     </tr>
     </tbody>
 </table>
+</body>
+</html>

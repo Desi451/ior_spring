@@ -31,3 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Local config and logs ###
+.env
+*.log
+application-local.properties
+
+### OS ###
+.DS_Store
+Thumbs.db

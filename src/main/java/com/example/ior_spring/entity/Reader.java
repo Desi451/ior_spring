@@ -1,6 +1,6 @@
 package com.example.ior_spring.entity;
 
-import com.example.ior_spring.ViewInterface.ReaderEntityListener;
+import com.example.ior_spring.listener.ReaderEntityListener;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;

@@ -29,7 +29,7 @@ public class BookController {
     public String listBooks(Model model) {
         model.addAttribute("books", bookService.findAll());
         model.addAttribute("authors", authorService.findAll());
-        model.addAttribute("book", new Book()); // pusty formularz
+        model.addAttribute("book", new Book());
         return "books";
     }
 
@@ -48,23 +48,20 @@ public class BookController {
         Author author = authorService.findById(book.getAuthor().getId());
 
         if (book.getId() != null) {
-            // Edycja istniejącej książki
             Book existingBook = bookService.findById(book.getId());
             if (existingBook != null) {
                 existingBook.setTitle(book.getTitle());
                 existingBook.setYear(book.getYear());
-                existingBook.setAuthor(author); // ⬅️ dodaj to
+                existingBook.setAuthor(author);
                 bookService.save(existingBook);
             }
         } else {
-            // Dodawanie nowej książki
-            book.setAuthor(author); // ⬅️ dodaj to
+            book.setAuthor(author);
             bookService.save(book);
         }
 
         return "redirect:/books";
     }
-
 
     @GetMapping("/delete/{id}")
     public String deleteBook(@PathVariable Long id, RedirectAttributes redirectAttributes) {

@@ -1,3 +1,12 @@
+<!DOCTYPE html>
+<html lang="pl" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Oceny</title>
+</head>
+<body>
+<nav th:replace="~{fragments :: nav}"></nav>
+
 <h2 th:text="${rating.id != null} ? 'Edytuj ocenę' : 'Dodaj nową ocenę'"></h2>
 
 <form th:action="@{/ratings}" th:object="${rating}" method="post">
@@ -55,3 +64,5 @@
     </tr>
     </tbody>
 </table>
+</body>
+</html>
