@@ -23,7 +23,7 @@
         <option value="" disabled selected>Wybierz czytelnika</option>
         <option th:each="r : ${readers}" th:value="${r.id}" th:text="${r.firstName + ' ' + r.lastName}"></option>
     </select>
-    <span th:errors="*{book}" class="error"></span>
+    <span th:errors="*{reader}" class="error"></span>
 
     <button type="submit">Zapisz</button>
 </form>

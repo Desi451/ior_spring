@@ -12,10 +12,17 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
 
 @Controller
 @RequestMapping("/authors")
 public class AuthorController {
+
+    private static final List<String> SORT_FIELDS = List.of("id", "firstName", "lastName");
+    private static final String DEFAULT_SORT = "lastName";
+    private static final int DEFAULT_PAGE_SIZE = 5;
 
     private final AuthorService authorService;
 
@@ -33,7 +40,7 @@ public class AuthorController {
     @PostMapping
     public String saveAuthor(@ModelAttribute @Valid Author author, BindingResult result, Model model) {
         if (result.hasErrors()) {
-            model.addAttribute("authors", authorService.findAll());
+            addListAttributes(model, 0, DEFAULT_PAGE_SIZE, DEFAULT_SORT, "asc");
             return "authors";
         }
 
@@ -42,8 +49,10 @@ public class AuthorController {
     }
 
     @GetMapping("/delete/{id}")
-    public String deleteAuthor(@PathVariable Long id) {
-        authorService.delete(id);
+    public String deleteAuthor(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        if (!authorService.delete(id)) {
+            redirectAttributes.addFlashAttribute("error", "Nie można usunąć autora, który ma przypisane książki.");
+        }
         return "redirect:/authors";
     }
 
@@ -55,16 +64,13 @@ public class AuthorController {
                              @RequestParam(defaultValue = "asc") String dir,
                              Model model) {
 
-        Sort.Direction direction = dir.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
-        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sort));
-        Page<AuthorView> authorsPage = authorService.findAllProjected(pageable);
+        Author author = authorService.findById(id);
+        if (author == null) {
+            return "redirect:/authors";
+        }
 
-        model.addAttribute("author", authorService.findById(id));
-        model.addAttribute("authorsPage", authorsPage);
-        model.addAttribute("currentPage", page);
-        model.addAttribute("totalPages", authorsPage.getTotalPages());
-        model.addAttribute("sort", sort);
-        model.addAttribute("dir", dir);
+        model.addAttribute("author", author);
+        addListAttributes(model, page, size, sort, dir);
 
         return "authors";
     }
@@ -77,17 +83,25 @@ public class AuthorController {
                               @RequestParam(defaultValue = "asc") String dir,
                               Model model) {
 
-        Sort.Direction direction = dir.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC;
-        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sort));
-        Page<AuthorView> authorsPage = authorService.findAllProjected(pageable);
-
-        model.addAttribute("authorsPage", authorsPage);
-        model.addAttribute("currentPage", page);
-        model.addAttribute("totalPages", authorsPage.getTotalPages());
-        model.addAttribute("sort", sort);
-        model.addAttribute("dir", dir);
+        addListAttributes(model, page, size, sort, dir);
         model.addAttribute("author", new Author());
 
         return "authors";
+    }
+
+    private void addListAttributes(Model model, int page, int size, String sort, String dir) {
+        int safePage = Math.max(page, 0);
+        int safeSize = size > 0 ? size : DEFAULT_PAGE_SIZE;
+        String safeSort = SORT_FIELDS.contains(sort) ? sort : DEFAULT_SORT;
+        String safeDir = dir.equalsIgnoreCase("desc") ? "desc" : "asc";
+
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.fromString(safeDir), safeSort));
+        Page<AuthorView> authorsPage = authorService.findAllProjected(pageable);
+
+        model.addAttribute("authorsPage", authorsPage);
+        model.addAttribute("currentPage", safePage);
+        model.addAttribute("totalPages", authorsPage.getTotalPages());
+        model.addAttribute("sort", safeSort);
+        model.addAttribute("dir", safeDir);
     }
 }

@@ -1,6 +1,9 @@
 package com.example.ior_spring.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -13,19 +16,26 @@ public class Rating {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private int value;
+    @NotNull(message = "Ocena jest wymagana")
+    @Min(value = 1, message = "Ocena musi być w zakresie 1–5")
+    @Max(value = 5, message = "Ocena musi być w zakresie 1–5")
+    private Integer value;
+
     private String comment;
 
+    @NotNull(message = "Wybierz książkę")
     @ManyToOne
     @JoinColumn(name = "book_id")
     private Book book;
 
+    @NotNull(message = "Wybierz czytelnika")
     @ManyToOne
     @JoinColumn(name = "reader_id")
     private Reader reader;
 
     @PrePersist
-    public void prePersist() {
+    @PreUpdate
+    public void setDefaultComment() {
         if (this.comment == null || this.comment.trim().isEmpty()) {
             this.comment = "Brak komentarza";
         }

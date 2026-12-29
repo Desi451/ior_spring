@@ -12,4 +12,8 @@ public interface RatingRepository extends JpaRepository<Rating, Long> {
     List<Rating> findByBookId(Long bookId);
 
     List<Rating> findByReaderId(Long readerId);
+
+    boolean existsByBookId(Long bookId);
+
+    boolean existsByReaderId(Long readerId);
 }

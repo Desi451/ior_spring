@@ -1,6 +1,7 @@
 package com.example.ior_spring.service;
 
 import com.example.ior_spring.entity.Reader;
+import com.example.ior_spring.repository.RatingRepository;
 import com.example.ior_spring.repository.ReaderRepository;
 import org.springframework.stereotype.Service;
 
@@ -10,9 +11,11 @@ import java.util.List;
 public class ReaderService {
 
     private final ReaderRepository readerRepository;
+    private final RatingRepository ratingRepository;
 
-    public ReaderService(ReaderRepository readerRepository) {
+    public ReaderService(ReaderRepository readerRepository, RatingRepository ratingRepository) {
         this.readerRepository = readerRepository;
+        this.ratingRepository = ratingRepository;
     }
 
     public List<Reader> findAll() {
@@ -27,8 +30,12 @@ public class ReaderService {
         readerRepository.save(reader);
     }
 
-    public void delete(Long id) {
+    public boolean delete(Long id) {
+        if (ratingRepository.existsByReaderId(id)) {
+            return false;
+        }
         readerRepository.deleteById(id);
+        return true;
     }
 }
 

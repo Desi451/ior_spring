@@ -1,3 +1,5 @@
+<p class="error" th:if="${error}" th:text="${error}"></p>
+
 <h2 th:text="${author.id != null} ? 'Edytuj autora' : 'Dodaj nowego autora'"></h2>
 
 <form th:action="@{/authors}" th:object="${author}" method="post">
@@ -18,12 +20,11 @@
 <table>
   <thead>
   <tr>
-    <th><a th:href="@{|/authors?page=0&size=5&sort=firstName&dir=${dir}|}">Imię</a></th>
-    <th><a th:href="@{|/authors?page=0&size=5&sort=lastName&dir=${dir}|}">Nazwisko</a></th>
+    <th><a th:href="@{|/authors?page=0&size=5&sort=firstName&dir=${sort == 'firstName' and dir == 'asc' ? 'desc' : 'asc'}|}">Imię</a></th>
+    <th><a th:href="@{|/authors?page=0&size=5&sort=lastName&dir=${sort == 'lastName' and dir == 'asc' ? 'desc' : 'asc'}|}">Nazwisko</a></th>
     <th>Akcje</th>
   </tr>
   </thead>
-  <tbody>
   <tbody>
   <tr th:each="author : ${authorsPage?.content}">
     <td th:text="${author.firstName}"></td>
@@ -37,7 +38,7 @@
   </tbody>
 </table>
 
-<div class="pagination">
+<div class="pagination" th:if="${totalPages > 0}">
   <!-- Link do poprzedniej strony -->
   <a th:href="@{|/authors?page=${currentPage - 1}&size=5&sort=${sort}&dir=${dir}|}"
      th:if="${currentPage > 0}">Poprzednia</a>

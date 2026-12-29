@@ -10,6 +10,6 @@ public class HomeController {
 
     @GetMapping
     public String home() {
-        return "<h2>Witaj w aplikacji Spring Boot!<h2>";
+        return "<h2>Witaj w aplikacji Spring Boot!</h2>";
     }
 }

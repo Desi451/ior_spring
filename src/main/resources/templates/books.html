@@ -1,3 +1,5 @@
+<p class="error" th:if="${error}" th:text="${error}"></p>
+
 <h2 th:text="${book.id != null} ? 'Edytuj książkę' : 'Dodaj nową książkę'"></h2>
 
 <form th:action="@{/books}" th:object="${book}" method="post">

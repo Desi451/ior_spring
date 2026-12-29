@@ -2,6 +2,7 @@ package com.example.ior_spring.entity;
 
 import com.example.ior_spring.ViewInterface.ReaderEntityListener;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -17,7 +18,10 @@ public class Reader {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Imię jest wymagane")
     private String firstName;
+
+    @NotBlank(message = "Nazwisko jest wymagane")
     private String lastName;
 
     @OneToMany(mappedBy = "reader")

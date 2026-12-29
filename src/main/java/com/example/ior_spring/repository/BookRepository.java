@@ -9,5 +9,7 @@ import java.util.List;
 public interface BookRepository extends JpaRepository<Book, Long> {
     @EntityGraph(attributePaths = {"author", "ratings"})
     List<Book> findAll();
+
+    boolean existsByAuthorId(Long authorId);
 }
 

@@ -1,6 +1,7 @@
 package com.example.ior_spring.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -15,7 +16,10 @@ public class Author {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Imię jest wymagane")
     private String firstName;
+
+    @NotBlank(message = "Nazwisko jest wymagane")
     private String lastName;
 
     @OneToMany(mappedBy = "author")

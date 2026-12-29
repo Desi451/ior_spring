@@ -9,6 +9,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.time.Year;
 
 @Controller
 @RequestMapping("/books")
@@ -26,15 +29,16 @@ public class BookController {
     public String listBooks(Model model) {
         model.addAttribute("books", bookService.findAll());
         model.addAttribute("authors", authorService.findAll());
-        Book book = new Book();
-        book.setAuthor(new Author());
-        model.addAttribute("book",book); // pusty formularz
-        model.addAttribute("author",book.getAuthor());
+        model.addAttribute("book", new Book()); // pusty formularz
         return "books";
     }
 
     @PostMapping
     public String saveBook(@ModelAttribute @Valid Book book, BindingResult result, Model model) {
+        if (book.getYear() != null && book.getYear() > Year.now().getValue()) {
+            result.rejectValue("year", "year.future", "Rok nie może być z przyszłości");
+        }
+
         if (result.hasErrors()) {
             model.addAttribute("books", bookService.findAll());
             model.addAttribute("authors", authorService.findAll());
@@ -63,26 +67,20 @@ public class BookController {
 
 
     @GetMapping("/delete/{id}")
-    public String deleteBook(@PathVariable Long id) {
-        System.out.println(id);
-        bookService.delete(id);
-        return "redirect:/books";
-    }
-
-    @PostMapping("/update")
-    public String updateBook(@ModelAttribute @Valid Book book, BindingResult result, Model model) {
-        if (result.hasErrors()) {
-            model.addAttribute("books", bookService.findAll());
-            return "books";
+    public String deleteBook(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        if (!bookService.delete(id)) {
+            redirectAttributes.addFlashAttribute("error", "Nie można usunąć książki, która ma oceny.");
         }
-
-        bookService.save(book);
         return "redirect:/books";
     }
 
     @GetMapping("/edit/{id}")
     public String editBook(@PathVariable Long id, Model model) {
         Book book = bookService.findById(id);
+        if (book == null) {
+            return "redirect:/books";
+        }
+
         model.addAttribute("authors", authorService.findAll());
         model.addAttribute("book", book);
         model.addAttribute("books", bookService.findAll());

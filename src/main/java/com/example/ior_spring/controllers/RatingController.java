@@ -55,6 +55,10 @@ public class RatingController {
     @GetMapping("/edit/{id}")
     public String editRating(@PathVariable Long id, Model model) {
         Rating rating = ratingService.findById(id);
+        if (rating == null) {
+            return "redirect:/ratings";
+        }
+
         model.addAttribute("rating", rating);
         model.addAttribute("ratings", ratingService.findAll());
         model.addAttribute("books", bookService.findAll());

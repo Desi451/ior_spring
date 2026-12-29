@@ -3,6 +3,7 @@ package com.example.ior_spring.service;
 import com.example.ior_spring.ViewInterface.AuthorView;
 import com.example.ior_spring.entity.Author;
 import com.example.ior_spring.repository.AuthorRepository;
+import com.example.ior_spring.repository.BookRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -13,9 +14,11 @@ import java.util.List;
 public class AuthorService {
 
     private final AuthorRepository authorRepository;
+    private final BookRepository bookRepository;
 
-    public AuthorService(AuthorRepository authorRepository) {
+    public AuthorService(AuthorRepository authorRepository, BookRepository bookRepository) {
         this.authorRepository = authorRepository;
+        this.bookRepository = bookRepository;
     }
 
     public List<Author> findAll() {
@@ -34,7 +37,11 @@ public class AuthorService {
         authorRepository.save(author);
     }
 
-    public void delete(Long id) {
+    public boolean delete(Long id) {
+        if (bookRepository.existsByAuthorId(id)) {
+            return false;
+        }
         authorRepository.deleteById(id);
+        return true;
     }
 }
